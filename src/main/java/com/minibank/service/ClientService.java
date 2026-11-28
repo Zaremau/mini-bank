@@ -6,7 +6,6 @@ import com.minibank.exception.AccountNotFoundException;
 import com.minibank.exception.ClientNotFoundException;
 import com.minibank.model.Client;
 import com.minibank.repo.ClientRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,18 +15,21 @@ import java.util.regex.Pattern;
 @Service
 public class ClientService {
 
-    @Autowired
-    private ClientRepository clientRepository;
+    private final ClientRepository clientRepository;
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.-]+@[\\w.-]+\\.\\w+$");
 
+    public ClientService(ClientRepository clientRepository) {
+        this.clientRepository = clientRepository;
+    }
+
     @Transactional
     public ClientResponse registerClient(String name, String email) {
-        if(clientRepository.existsByEmail(email)){
-            throw new IllegalStateException("Клиент с email " + email + " уже существует");
-        }
         if (!EMAIL_PATTERN.matcher(email).matches()) {
             throw new IllegalArgumentException("Некорректный формат email");
+        }
+        if (clientRepository.existsByEmail(email)) {
+            throw new IllegalStateException("Клиент с email " + email + " уже существует");
         }
 
         Client client = new Client(null, name, email);
@@ -35,34 +37,36 @@ public class ClientService {
         return ClientResponse.from(client);
     }
 
+    @Transactional(readOnly = true)
     public ClientResponse getClient(Long clientId) {
        Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ClientNotFoundException("Клиент с id=" + clientId + " не найден"));
        return ClientResponse.from(client);
     }
 
+    @Transactional(readOnly = true)
     public ClientWithAccountsResponse getClientWithAccounts(Long id) {
         Client client = clientRepository.findClientWithAccounts(id)
                 .orElseThrow(() ->  new ClientNotFoundException("Клиент не найден"));
         return ClientWithAccountsResponse.from(client);
     }
 
-    public List<ClientWithAccountsResponse> getAllClientsWithAccounts(){
-            return clientRepository.findAllClientsWithAccounts()
-                    .stream()
-                    .map(cl ->
-                            cl.orElseThrow(() -> new ClientNotFoundException("Клиент не найден")))
-                    .map(ClientWithAccountsResponse::from).toList();
-    }
-
+    @Transactional(readOnly = true)
     public List<ClientResponse> getAllClients() {
-       return clientRepository.findAllClients().stream()
-               .map(cl -> cl.orElseThrow(() -> new ClientNotFoundException("Клиент не найден")))
-               .map(ClientResponse::from)
-               .toList();
+        return clientRepository.findAllClients().stream()
+                .map(ClientResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClientWithAccountsResponse> getAllClientsWithAccounts() {
+        return clientRepository.findAllClientsWithAccounts().stream()
+                .map(ClientWithAccountsResponse::from)
+                .toList();
     }
 
 
+    @Transactional
     public void removeAccountFromClient(Long clientId, Long accountId) {
         Client client = clientRepository.findClientWithAccounts(clientId)
                 .orElseThrow(() -> new ClientNotFoundException("Клиент с id=" + clientId + " не найден"));
