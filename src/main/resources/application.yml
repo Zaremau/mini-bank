@@ -18,3 +18,9 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
+
+minibank:
+  transfer:
+    large-transfer-threshold: 100000
+    max-transfer-amount: 1000000
+    hourly-transfer-limit: 10
