@@ -53,7 +53,7 @@ public class ClientService {
 
     @Transactional(readOnly = true)
     public List<ClientResponse> getAllClients() {
-        return clientRepository.findAllClients().stream()
+        return clientRepository.findAllByOrderByIdAsc().stream()
                 .map(ClientResponse::from)
                 .toList();
     }
