@@ -22,5 +22,5 @@ spring:
 minibank:
   transfer:
     large-transfer-threshold: 100000
-    max-transfer-amount: 1000000
+    max-transfer-amount: 2000000
     hourly-transfer-limit: 10
