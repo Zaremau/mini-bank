@@ -1,6 +1,3 @@
-# Локальные настройки
-src/main/resources/application.properties
-
 # Maven
 target/
 
