@@ -1,5 +1,6 @@
 package com.minibank.service;
 
+import com.minibank.config.TransferProperties;
 import com.minibank.model.Account;
 import com.minibank.model.Transaction;
 import com.minibank.repo.TransactionRepository;
@@ -14,10 +15,12 @@ public class TransferService {
 
     private final AccountService accountService;
     private final TransactionRepository transactionRepository;
+    private final TransferProperties transferProperties;
 
-    public TransferService(AccountService accountService, TransactionRepository transactionRepository) {
+    public TransferService(AccountService accountService, TransactionRepository transactionRepository, TransferProperties transferProperties) {
         this.accountService = accountService;
         this.transactionRepository = transactionRepository;
+        this.transferProperties = transferProperties;
     }
 
     @Transactional
@@ -30,6 +33,12 @@ public class TransferService {
         }
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Сумма перевода должна быть положительной");
+        }
+
+        if(amount.compareTo(transferProperties.getMaxTransferAmount()) > 0){
+            throw new IllegalArgumentException(
+                    "Сумма перевода " + amount + " превышает максимально допустимую " +
+                            transferProperties.getMaxTransferAmount());
         }
 
         Account fromAccount = accountService.getAccountEntity(fromAccountId);
