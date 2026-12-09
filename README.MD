@@ -61,3 +61,11 @@
 ![Запрос DELETE /clients/665/accounts/2011 в Postman](docs/images/delete%20postman.png)
 В базе данных больше нет аккаунта с ID 2011:
 ![Запрос DELETE accounts/2011 в Postman](docs/images/account%20not%20found%20after%20delete.png)
+
+# Модуль 7
+
+## Циклическая зависимость AccountService и ClientService
+По заданию нужно было создать цикл между сервисами, затем разорвать его заменой сервисов на репозитории. В моей реализации этот цикл не возник по двум причинам:
+
+ - DTO вместо сущностей в публичных методах сервисов. AccountService.getAccount(...) возвращает AccountResponse, а не Account. Поэтому ClientService не может вызвать accountService для получения сущности, поэтому не нуждается в нём.
+ - fetch в ClientRepository загружает клиента со счетами одним SQL-запросом - ClientService.removeAccountFromClient(...) работает напрямую с репозиторием, без обращения к AccountService.
