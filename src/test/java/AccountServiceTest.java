@@ -22,12 +22,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class AccountServiceTest {
 
-    //AccountService (открытие счета без клиента, списание при нехватке/достатке средств),
-
     @Mock
-    AccountRepository accountRepository;
+    private AccountRepository accountRepository;
     @Mock
-    ClientRepository clientRepository;
+    private ClientRepository clientRepository;
 
     @InjectMocks
     AccountService accountService;
