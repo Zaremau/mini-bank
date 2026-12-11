@@ -1,10 +1,11 @@
+package com.minibank.service;
+
 import com.minibank.exception.ClientNotFoundException;
 import com.minibank.exception.InsufficientFundsException;
 import com.minibank.model.Account;
 import com.minibank.model.Client;
 import com.minibank.repo.AccountRepository;
 import com.minibank.repo.ClientRepository;
-import com.minibank.service.AccountService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

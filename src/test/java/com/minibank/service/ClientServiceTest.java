@@ -1,10 +1,11 @@
+package com.minibank.service;
+
 import com.minibank.dto.ClientWithAccountsResponse;
 import com.minibank.exception.AccountNotFoundException;
 import com.minibank.model.Account;
 import com.minibank.model.Client;
 import com.minibank.repo.ClientRepository;
-import com.minibank.service.AccountService;
-import com.minibank.service.ClientService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +31,12 @@ public class ClientServiceTest {
     @InjectMocks
     private ClientService clientService;
 
+    @AfterEach
+    void afterEach(){
+        verifyNoMoreInteractions(clientRepository);
+        verifyNoInteractions(accountService);
+    }
+
     @Test
     @DisplayName("Должен вернуть клиента со счетами, обращаясь только к ClientRepository")
     void getClientsWithAccounts_whenClientExists_returnsClientWithAccounts(){
@@ -47,8 +54,6 @@ public class ClientServiceTest {
         assertEquals(1, response.accounts().size());
 
         verify(clientRepository).findClientWithAccounts(clientId);
-        verifyNoMoreInteractions(clientRepository);
-        verifyNoInteractions(accountService);
     }
 
     @Test
@@ -65,8 +70,6 @@ public class ClientServiceTest {
 
         assertTrue(client.getAccounts().isEmpty());
         verify(clientRepository).findClientWithAccounts(clientId);
-        verifyNoMoreInteractions(clientRepository);
-        verifyNoInteractions(accountService);
     }
 
     @Test
@@ -85,8 +88,6 @@ public class ClientServiceTest {
         assertEquals("Счёт с ID " + nonExistentAccountId + " не найден",exception.getMessage());
 
         verify(clientRepository).findClientWithAccounts(clientId);
-        verifyNoMoreInteractions(clientRepository);
-        verifyNoInteractions(accountService);
     }
 
     @Test
@@ -102,7 +103,5 @@ public class ClientServiceTest {
 
         verify(clientRepository).existsByEmail(email);
         verify(clientRepository, never()).save(any());
-        verifyNoMoreInteractions(clientRepository);
-        verifyNoInteractions(accountService);
     }
 }
