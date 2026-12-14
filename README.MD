@@ -64,9 +64,19 @@
  - DTO вместо сущностей в публичных методах сервисов. AccountService.getAccount(...) возвращает AccountResponse, а не Account. Поэтому ClientService не может вызвать accountService для получения сущности, поэтому не нуждается в нём.
  - fetch в ClientRepository загружает клиента со счетами одним SQL-запросом - ClieМодntService.removeAccountFromClient(...) работает напрямую с репозиторием, без обращения к AccountService.
 
-# Модуль 7.2.
+# Модуль 7.2. Spring
 
-## Модуль 7.2. Spring — Spring Data, конфигурация 
+## Spring Data, конфигурация 
 Доступ к базе данных осуществляется через интерфейсы Spring Data.
 Добавлена конфигурация крупных переводов через @ConfigurationProperties(prefix = "minibank.transfer"), настройки которой можно поменять без пересборки кода. 
 В application.yml указаны настройки по-умолчанию. При необходимости их можно поменять через переменные окружения.
+
+# Модуль 9. Тестирование
+
+## Тестирование
+
+Проект покрыт юнит- и интеграционными тестами с использованием JUnit 5, Mockito, MockMvc и Testcontainers (PostgreSQL):
+- Юнит-тесты сервисов (AccountServiceTest, ClientServiceTest, TransferServiceTest): проверяют бизнес-логику открытия счетов, списания средств, валидацию лимитов переводов, корректность формирования транзакций и отсутствие циклических зависимостей между сервисами (verifyNoMoreInteractions).
+- Интеграционные тесты (MiniBankIntegrationTest): тестируют полный цикл обработки запроса POST /transfer на реальной БД PostgreSQL в Docker, включая сценарии с ошибками (404, 409) и откат транзакций (@Transactional) при сбое в середине операции.
+
+![Результат mvn test](docs/images/mvn-test-result.png)
