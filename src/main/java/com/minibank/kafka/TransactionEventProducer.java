@@ -36,5 +36,10 @@ public class TransactionEventProducer {
             log.info("Событие перевода отправлено в топик {} [partition={}, offset={}]",
                     metadata.topic(), metadata.partition(), metadata.offset());
         });
+
+        producer.send(record, (metadata, exception) -> {
+            log.info("Событие перевода отправлено в топик {} [partition={}, offset={}]",
+                    metadata.topic(), metadata.partition(), metadata.offset());
+        });
     }
 }
