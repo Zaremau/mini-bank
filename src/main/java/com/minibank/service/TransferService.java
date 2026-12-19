@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class TransferService {
@@ -55,6 +56,7 @@ public class TransferService {
         transactionRepository.save(new Transaction(null, toAccount, amount, "TRANSFER_IN", LocalDateTime.now()));
 
         eventProducer.sendTransferEvent(new TransactionEvent(
+                UUID.randomUUID(),
                 fromAccountId,
                 toAccountId,
                 amount,

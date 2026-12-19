@@ -73,10 +73,29 @@
 
 # Модуль 9. Тестирование
 
-## Тестирование
-
 Проект покрыт юнит- и интеграционными тестами с использованием JUnit 5, Mockito, MockMvc и Testcontainers (PostgreSQL):
 - Юнит-тесты сервисов (AccountServiceTest, ClientServiceTest, TransferServiceTest): проверяют бизнес-логику открытия счетов, списания средств, валидацию лимитов переводов, корректность формирования транзакций и отсутствие циклических зависимостей между сервисами (verifyNoMoreInteractions).
 - Интеграционные тесты (MiniBankIntegrationTest): тестируют полный цикл обработки запроса POST /transfer на реальной БД PostgreSQL в Docker, включая сценарии с ошибками (404, 409) и откат транзакций (@Transactional) при сбое в середине операции.
 
 ![Результат mvn test](docs/images/mvn-test-result.png)
+
+# Модуль 8. Интеграция Apache Kafka
+
+Для асинхронной публикации событий о переводах в проект подключена библиотека **`kafka-clients`** (нативный клиент Apache Kafka без использования `spring-kafka`). После успешного списания и зачисления средств `TransferService` отправляет событие `TransactionEvent` (с уникальным `UUID eventId`) в топик **`transaction-events`**, а фоновый `TransactionEventConsumer` вычитывает его и логирует отправку уведомления.
+
+### Этап 1. Демонстрация уязвимостей базовой конфигурации (до исправлений)
+
+На первом этапе намеренно настроена ненадёжная конфигурация для воспроизведения типичных проблем распределённых систем:
+1. **Потеря гарантии доставки (`acks=0`):** продюсер не ждёт подтверждения записи от брокера (в логах возвращается `offset=-1`) и не обрабатывает ошибки в `callback` метода `send()`.
+2. **Дублирование побочных эффектов:** консьюмер не проверяет уникальность `eventId`, поэтому при повторной отправке сообщения уведомление отправляется дважды.
+3. **Остановка консьюмера на битых данных:** отсутствие `try-catch` при десериализации JSON приводит к тому, что одно некорректное сообщение прерывает цикл опроса и полностью останавливает консьюмер.
+
+#### Лог демонстрации ошибок:
+```text
+2026-12-19T14:11:33.297+03:00  INFO 40468 --- [ad | producer-1] c.m.kafka.TransactionEventProducer       : Событие перевода отправлено в топик transaction-events [partition=0, offset=-1]
+2026-12-19T14:11:33.300+03:00  INFO 40468 --- [ad | producer-1] c.m.kafka.TransactionEventProducer       : Событие перевода отправлено в топик transaction-events [partition=0, offset=-1]
+2026-12-19T14:11:33.408+03:00  INFO 40468 --- [pool-2-thread-1] c.m.kafka.TransactionEventConsumer       : Уведомление отправлено: eventId=30152bac-c39f-4f2e-bf18-974fb8480dca, from=1, to=2, amount=100
+2026-12-19T14:11:33.408+03:00  INFO 40468 --- [pool-2-thread-1] c.m.kafka.TransactionEventConsumer       : Уведомление отправлено: eventId=30152bac-c39f-4f2e-bf18-974fb8480dca, from=1, to=2, amount=100
+2026-12-19T14:11:49.189+03:00  INFO 40468 --- [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-minibank-consumer-group-1, groupId=minibank-consumer-group] Revoke previously assigned partitions transaction-events-0
+2026-12-19T14:11:49.190+03:00  INFO 40468 --- [pool-2-thread-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-minibank-consumer-group-1, groupId=minibank-consumer-group] Member consumer-minibank-consumer-group-1-990381ea-be07-4a39-a74e-0143ce5f6563 sending LeaveGroup request to coordinator localhost:9092 (id: 2147483646 rack: null) due to the consumer is being closed
+```
