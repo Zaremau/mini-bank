@@ -3,6 +3,7 @@ package com.minibank.service;
 import com.minibank.config.TransferProperties;
 import com.minibank.exception.AccountNotFoundException;
 import com.minibank.exception.InsufficientFundsException;
+import com.minibank.kafka.TransactionEventProducer;
 import com.minibank.model.Account;
 import com.minibank.model.Client;
 import com.minibank.model.Transaction;
@@ -39,6 +40,8 @@ public class TransferServiceTest {
     private TransactionRepository transactionRepository;
     @Mock
     private TransferProperties transferProperties;
+    @Mock
+    private TransactionEventProducer transactionEventProducer;
 
     @InjectMocks
     private TransferService transferService;
@@ -73,6 +76,7 @@ public class TransferServiceTest {
 
         ArgumentCaptor<Transaction> transactionArgumentCaptor = ArgumentCaptor.forClass(Transaction.class);
         verify(transactionRepository, times(2)).save(transactionArgumentCaptor.capture());
+        verify(transactionEventProducer).sendTransferEvent(any());
 
         List<Transaction> transactions = transactionArgumentCaptor.getAllValues();
         Transaction outTransaction = transactions.get(0);
