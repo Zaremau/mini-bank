@@ -28,4 +28,5 @@ minibank:
 kafka:
   bootstrap-servers: localhost:9092
   topic: transaction-events
+  dlq-topic: transaction-events-dlq
   consumer-group: minibank-consumer-group
