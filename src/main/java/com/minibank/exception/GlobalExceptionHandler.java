@@ -39,6 +39,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
+
+    @ExceptionHandler(KafkaPublishException.class)
+    public ResponseEntity<ApiError> handelKafkaPublishException(KafkaPublishException e){
+        ApiError error = new ApiError(e.getMessage(), "SERVICE_UNAVAILABLE");
+        return ResponseEntity.status(HttpStatusCode.valueOf(503)).body(error);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGenericException(Exception e) {
         e.printStackTrace();

@@ -1,5 +1,7 @@
 package com.minibank.service;
 
+import com.minibank.kafka.TransactionEventConsumer;
+import com.minibank.kafka.TransactionEventProducer;
 import com.minibank.model.Account;
 import com.minibank.model.Client;
 import com.minibank.repo.AccountRepository;
@@ -13,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
@@ -50,6 +53,12 @@ public class MiniBankIntegrationTest {
 
     @MockitoSpyBean
     private AccountService accountService;
+
+    @MockitoBean
+    private TransactionEventProducer eventProducer;
+
+    @MockitoBean
+    private TransactionEventConsumer eventConsumer;
 
     @BeforeEach
     void setUp() {
